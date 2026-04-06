@@ -1,0 +1,38 @@
+server:
+  port: 8090
+
+spring:
+  ai:
+    ollama:
+      base-url: http://127.0.0.1:11434
+    openai:
+      api-key: sk-1234567890abcdefg
+
+  # 重点看这里！！！datasource 必须和 ai 对齐，都在 spring 下面缩进两格
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:15432/ai-rag-knowledge
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+# Redis
+redis:
+  sdk:
+    config:
+      host: 127.0.0.1
+      port: 16379
+      pool-size: 10
+      min-idle-size: 5
+      idle-timeout: 30000
+      connect-timeout: 5000
+      retry-attempts: 3
+      retry-interval: 1000
+      ping-interval: 60000
+      keep-alive: true
+
+logging:
+  level:
+    root: info
+  config: classpath:logback-spring.xml
+
+

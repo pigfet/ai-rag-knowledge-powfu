@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小傅哥 RAG - DeepSeek 助手</title>
+    <style>
+        /* 基础重置与现代化 UI 样式 */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        #app {
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        /* 头部 */
+        .header {
+            background-color: #4f46e5;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        /* 聊天滚动区 */
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #f9fafb;
+        }
+
+        /* 气泡通用样式 */
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* 用户气泡（右侧） */
+        .message.user {
+            align-self: flex-end;
+            background-color: #4f46e5;
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        /* AI 气泡（左侧） */
+        .message.ai {
+            align-self: flex-start;
+            background-color: #ffffff;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+            border-bottom-left-radius: 2px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        /* 针对 DeepSeek 的 <think> 推理过程定制样式 */
+        .think-box {
+            font-size: 13px;
+            color: #6b7280;
+            background-color: #f3f4f6;
+            padding: 10px;
+            border-left: 3px solid #9ca3af;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-style: italic;
+        }
+
+        /* 底部输入区 */
+        .input-area {
+            padding: 15px;
+            background-color: #ffffff;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 10px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 24px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-area input:focus {
+            border-color: #4f46e5;
+        }
+        .input-area button {
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .input-area button:hover {
+            background-color: #4338ca;
+        }
+        .input-area button:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div class="header">DeepSeek RAG 助手</div>
+
+    <div class="chat-container" id="chatContainer">
+        <div class="message ai">你好！我是基于本地 Ollama 驱动的 DeepSeek 助手，请问有什么可以帮你的吗？</div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="输入你想问的问题，例如：1+1等于几？" autocomplete="off" onkeypress="handleEnter(event)">
+        <button id="sendBtn" onclick="sendMessage()">发送</button>
+    </div>
+</div>
+
+<script>
+    // 你的 Spring Boot 后端接口地址和模型名称
+    const API_BASE_URL = "http://localhost:8090/api/v1/ollama/generate_stream";
+    const MODEL_NAME = "deepseek-r1:1.5b";
+
+    const chatContainer = document.getElementById('chatContainer');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // 监听回车键
+    function handleEnter(event) {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    async function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        // 1. 禁用输入，清空输入框
+        userInput.value = '';
+        sendBtn.disabled = true;
+
+        // 2. 将用户消息渲染到页面
+        appendMessage('user', message);
+
+        // 3. 创建一个空的 AI 气泡，准备接收流式数据
+        const aiBubbleId = 'ai_' + Date.now();
+        appendMessage('ai', '', aiBubbleId);
+        const aiBubbleElement = document.getElementById(aiBubbleId);
+
+        // 4. 拼接 GET 请求的 URL 参数
+        const url = `${API_BASE_URL}?model=${MODEL_NAME}&message=${encodeURIComponent(message)}`;
+
+        try {
+            // 5. 发起 Fetch 请求并处理流式返回 (Stream)
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'text/event-stream, application/x-ndjson, application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            // 获取流读取器
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let accumulatedText = ""; // 累积前端展示的完整文本
+            let streamBuffer = "";    // 用于处理截断 JSON 的缓冲区
+
+            // 循环读取流数据
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                // 解码字节流为字符串
+                const chunk = decoder.decode(value, { stream: true });
+                streamBuffer += chunk;
+
+                // 尝试解析 Spring WebFlux 返回的碎片化 JSON 结构
+                // Spring 可能会用换行符分割，也可能直接吐数组片段
+                const parts = streamBuffer.split('\n');
+
+                // 保留最后一段可能不完整的 JSON 到下一次循环
+                streamBuffer = parts.pop();
+
+                for (let part of parts) {
+                    part = part.trim();
+                    if (!part) continue;
+
+                    // 如果后端启用了 SSE (Server-Sent Events)，会自动带 "data: " 前缀
+                    if (part.startsWith('data:')) {
+                        part = part.substring(5).trim();
+                    }
+
+                    try {
+                        const jsonObj = JSON.parse(part);
+                        // 解析你截图里的结构：{"result":{"output":{"content":"..."}}}
+                        if (jsonObj.result && jsonObj.result.output && jsonObj.result.output.content) {
+                            accumulatedText += jsonObj.result.output.content;
+                            // 实时更新气泡内容，并做简单的 Markdown（处理换行和 <think> 标签）
+                            updateAiBubble(aiBubbleElement, accumulatedText);
+                        }
+                    } catch (e) {
+                        // 万一当前行不是合法的 JSON，有可能是因为字符串中间截断了
+                        // 对于简单的 GET 请求流，为了防止解析失败，我们做个正则回退方案提取 content
+                        const match = part.match(/"content"\s*:\s*"([^"]*)"/);
+                        if(match && match[1]) {
+                            // 处理转义字符，如 \n
+                            const text = match[1].replace(/\\n/g, '\n').replace(/\\"/g, '"');
+                            accumulatedText += text;
+                            updateAiBubble(aiBubbleElement, accumulatedText);
+                        }
+                    }
+                }
+            }
+
+        } catch (error) {
+            console.error('流式请求失败:', error);
+            document.getElementById(aiBubbleId).innerHTML = `<span style="color: red;">请求失败: ${error.message} (请检查后端服务是否启动，或者控制台是否有报错)</span>`;
+        } finally {
+            // 恢复输入框状态
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+    }
+
+    // 在界面上添加气泡
+    function appendMessage(sender, text, id = '') {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender}`;
+        if (id) msgDiv.id = id;
+        msgDiv.textContent = text;
+        chatContainer.appendChild(msgDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight; // 滚动到底部
+    }
+
+    // 实时更新 AI 气泡的内容，并对 DeepSeek 的特殊标签做简单美化
+    function updateAiBubble(element, rawText) {
+        // 1. 处理 DeepSeek 特有的 <think> 推理过程，给它套一个灰色的框
+        let formattedText = rawText
+            .replace(/<think>/g, '<div class="think-box"><strong>[思考过程]</strong><br>')
+            .replace(/<\/think>/g, '</div>');
+
+        // 2. 将普通的换行符 \n 替换为 HTML 的 <br>
+        formattedText = formattedText.replace(/\n/g, '<br>');
+
+        element.innerHTML = formattedText;
+        chatContainer.scrollTop = chatContainer.scrollHeight; // 保持滚动在最底部
+    }
+</script>
+
+</body>
+</html>

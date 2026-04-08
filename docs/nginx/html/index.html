@@ -17,27 +17,112 @@
         }
         #app {
             width: 100%;
-            max-width: 600px;
-            height: 100vh;
+            max-width: 1000px;
+            height: 90vh;
             background-color: #ffffff;
             display: flex;
-            flex-direction: column;
-            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            flex-direction: row; /* 改为横向排版，左侧边栏，右侧聊天 */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
         }
 
-        /* 头部 */
+        /* --- 左侧边栏：知识库管理 --- */
+        .sidebar {
+            width: 300px;
+            background-color: #f9fafb;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #1f2937;
+            border-bottom: 1px solid #e5e7eb;
+            background-color: #f3f4f6;
+        }
+        .sidebar-content {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* 上传表单区 */
+        .upload-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 20px;
+        }
+        .upload-section h4 { margin-bottom: 10px; font-size: 14px; color: #4b5563; }
+        .upload-section input[type="text"], .upload-section input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .upload-section button {
+            width: 100%;
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .upload-section button:hover { background-color: #059669; }
+        .upload-section button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+
+        /* 标签列表区 */
+        .tag-list-section h4 { margin-bottom: 10px; font-size: 14px; color: #4b5563; }
+        .tag-list { list-style: none; }
+        .tag-list li {
+            padding: 8px 12px;
+            background-color: #e0e7ff;
+            color: #4338ca;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+        }
+        .tag-list li::before { content: "🏷️"; margin-right: 8px; }
+
+        /* --- 右侧聊天区 --- */
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+        }
         .header {
             background-color: #4f46e5;
             color: white;
             padding: 15px 20px;
-            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             font-size: 18px;
             font-weight: bold;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
             z-index: 10;
         }
+        .header select {
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: none;
+            outline: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
 
-        /* 聊天滚动区 */
         .chat-container {
             flex: 1;
             padding: 20px;
@@ -45,10 +130,9 @@
             display: flex;
             flex-direction: column;
             gap: 15px;
-            background-color: #f9fafb;
+            background-color: #ffffff;
         }
 
-        /* 气泡通用样式 */
         .message {
             max-width: 85%;
             padding: 12px 16px;
@@ -58,26 +142,19 @@
             word-wrap: break-word;
             animation: fadeIn 0.3s ease-out;
         }
-
-        /* 用户气泡（右侧） */
         .message.user {
             align-self: flex-end;
             background-color: #4f46e5;
             color: white;
             border-bottom-right-radius: 2px;
         }
-
-        /* AI 气泡（左侧） */
         .message.ai {
             align-self: flex-start;
-            background-color: #ffffff;
+            background-color: #f9fafb;
             color: #1f2937;
             border: 1px solid #e5e7eb;
             border-bottom-left-radius: 2px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
-
-        /* 针对 DeepSeek 的 <think> 推理过程定制样式 */
         .think-box {
             font-size: 13px;
             color: #6b7280;
@@ -89,7 +166,6 @@
             font-style: italic;
         }
 
-        /* 底部输入区 */
         .input-area {
             padding: 15px;
             background-color: #ffffff;
@@ -106,9 +182,7 @@
             outline: none;
             transition: border-color 0.2s;
         }
-        .input-area input:focus {
-            border-color: #4f46e5;
-        }
+        .input-area input:focus { border-color: #4f46e5; }
         .input-area button {
             background-color: #4f46e5;
             color: white;
@@ -119,13 +193,8 @@
             cursor: pointer;
             transition: background-color 0.2s;
         }
-        .input-area button:hover {
-            background-color: #4338ca;
-        }
-        .input-area button:disabled {
-            background-color: #9ca3af;
-            cursor: not-allowed;
-        }
+        .input-area button:hover { background-color: #4338ca; }
+        .input-area button:disabled { background-color: #9ca3af; cursor: not-allowed; }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -136,28 +205,148 @@
 <body>
 
 <div id="app">
-    <div class="header">DeepSeek RAG 助手</div>
+    <div class="sidebar">
+        <div class="sidebar-header">📚 知识库管理</div>
+        <div class="sidebar-content">
+            <div class="upload-section">
+                <h4>新增知识库文件</h4>
+                <input type="text" id="ragTagInput" placeholder="输入知识库标签 (如: java-docs)">
+                <input type="file" id="fileInput" multiple>
+                <button id="uploadBtn" onclick="uploadFiles()">上传知识库</button>
+            </div>
 
-    <div class="chat-container" id="chatContainer">
-        <div class="message ai">你好！我是基于本地 Ollama 驱动的 DeepSeek 助手，请问有什么可以帮你的吗？</div>
+            <div class="tag-list-section">
+                <h4>已有知识库标签</h4>
+                <ul class="tag-list" id="tagListUI">
+                    <li style="color: #6b7280; background: none; font-size: 12px;">加载中...</li>
+                </ul>
+            </div>
+        </div>
     </div>
 
-    <div class="input-area">
-        <input type="text" id="userInput" placeholder="输入你想问的问题，例如：1+1等于几？" autocomplete="off" onkeypress="handleEnter(event)">
-        <button id="sendBtn" onclick="sendMessage()">发送</button>
+    <div class="main-chat">
+        <div class="header">
+            <span>DeepSeek RAG 助手</span>
+            <select id="chatRagSelector">
+                <option value="">-- 不使用知识库 (纯大模型) --</option>
+            </select>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message ai">你好！我是基于本地 Ollama 驱动的 DeepSeek 助手。你可以先在左侧上传知识库，然后在顶部选择该知识库与我对话！</div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="输入你想问的问题..." autocomplete="off" onkeypress="handleEnter(event)">
+            <button id="sendBtn" onclick="sendMessage()">发送</button>
+        </div>
     </div>
 </div>
 
 <script>
-    // 你的 Spring Boot 后端接口地址和模型名称
-    const API_BASE_URL = "http://localhost:8090/api/v1/ollama/generate_stream";
+    // 接口配置
+    const BASE_URL = "http://localhost:8090/api/v1";
     const MODEL_NAME = "deepseek-r1:1.5b";
 
     const chatContainer = document.getElementById('chatContainer');
     const userInput = document.getElementById('userInput');
     const sendBtn = document.getElementById('sendBtn');
+    const tagListUI = document.getElementById('tagListUI');
+    const chatRagSelector = document.getElementById('chatRagSelector');
 
-    // 监听回车键
+    // --- 页面初始化加载 ---
+    window.onload = () => {
+        loadRagTags();
+    };
+
+    // --- 知识库管理：拉取标签 ---
+    async function loadRagTags() {
+        try {
+            const response = await fetch(`${BASE_URL}/rag/query_rag_tag_list`);
+            const resData = await response.json();
+
+            if (resData.code === "0000" && resData.data) {
+                // 清空现有列表
+                tagListUI.innerHTML = '';
+                // 保留默认选项
+                chatRagSelector.innerHTML = '<option value="">-- 不使用知识库 (纯大模型) --</option>';
+
+                if(resData.data.length === 0) {
+                    tagListUI.innerHTML = '<li style="color: #6b7280; background: none; font-size: 12px;">暂无知识库</li>';
+                    return;
+                }
+
+                // 渲染标签
+                resData.data.forEach(tag => {
+                    // 左侧列表
+                    const li = document.createElement('li');
+                    li.textContent = tag;
+                    tagListUI.appendChild(li);
+
+                    // 顶部下拉框
+                    const option = document.createElement('option');
+                    option.value = tag;
+                    option.textContent = `使用知识库: ${tag}`;
+                    chatRagSelector.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('拉取标签失败:', error);
+            tagListUI.innerHTML = '<li style="color: red; background: none; font-size: 12px;">加载失败，请检查后端状态</li>';
+        }
+    }
+
+    // --- 知识库管理：上传文件 ---
+    async function uploadFiles() {
+        const ragTag = document.getElementById('ragTagInput').value.trim();
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        if (!ragTag) {
+            alert("请输入知识库标签！");
+            return;
+        }
+        if (fileInput.files.length === 0) {
+            alert("请选择要上传的文件！");
+            return;
+        }
+
+        // 构建 FormData
+        const formData = new FormData();
+        formData.append("ragTag", ragTag);
+        for (let i = 0; i < fileInput.files.length; i++) {
+            formData.append("file", fileInput.files[i]);
+        }
+
+        try {
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = "上传并向量化中...";
+
+            const response = await fetch(`${BASE_URL}/rag/file/upload`, {
+                method: 'POST',
+                body: formData
+            });
+
+            const resData = await response.json();
+            if (resData.code === "0000") {
+                alert("上传成功！");
+                document.getElementById('ragTagInput').value = '';
+                fileInput.value = '';
+                // 上传成功后刷新标签列表
+                loadRagTags();
+            } else {
+                alert("上传失败: " + resData.info);
+            }
+        } catch (error) {
+            console.error('上传异常:', error);
+            alert("上传异常，请检查控制台和后端服务！");
+        } finally {
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = "上传知识库";
+        }
+    }
+
+    // --- 聊天功能 ---
     function handleEnter(event) {
         if (event.key === 'Enter') {
             sendMessage();
@@ -168,79 +357,62 @@
         const message = userInput.value.trim();
         if (!message) return;
 
-        // 1. 禁用输入，清空输入框
+        // 获取选中的知识库标签
+        const selectedRagTag = chatRagSelector.value;
+
         userInput.value = '';
         sendBtn.disabled = true;
 
-        // 2. 将用户消息渲染到页面
+        // 渲染用户消息
         appendMessage('user', message);
 
-        // 3. 创建一个空的 AI 气泡，准备接收流式数据
         const aiBubbleId = 'ai_' + Date.now();
         appendMessage('ai', '', aiBubbleId);
         const aiBubbleElement = document.getElementById(aiBubbleId);
 
-        // 4. 拼接 GET 请求的 URL 参数
-        const url = `${API_BASE_URL}?model=${MODEL_NAME}&message=${encodeURIComponent(message)}`;
+        // 拼接请求 URL。
+        // 注意：预留了 ragTag 参数。如果要让后端真正使用知识库，后端的 generate_stream 接口后续需要接收并处理这个参数。
+        let url = `${BASE_URL}/ollama/generate_stream?model=${MODEL_NAME}&message=${encodeURIComponent(message)}`;
+        if (selectedRagTag) {
+            url += `&ragTag=${encodeURIComponent(selectedRagTag)}`;
+        }
 
         try {
-            // 5. 发起 Fetch 请求并处理流式返回 (Stream)
             const response = await fetch(url, {
                 method: 'GET',
-                headers: {
-                    'Accept': 'text/event-stream, application/x-ndjson, application/json'
-                }
+                headers: { 'Accept': 'text/event-stream, application/x-ndjson, application/json' }
             });
 
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
-            // 获取流读取器
             const reader = response.body.getReader();
             const decoder = new TextDecoder('utf-8');
-            let accumulatedText = ""; // 累积前端展示的完整文本
-            let streamBuffer = "";    // 用于处理截断 JSON 的缓冲区
+            let accumulatedText = "";
+            let streamBuffer = "";
 
-            // 循环读取流数据
             while (true) {
                 const { done, value } = await reader.read();
                 if (done) break;
 
-                // 解码字节流为字符串
                 const chunk = decoder.decode(value, { stream: true });
                 streamBuffer += chunk;
-
-                // 尝试解析 Spring WebFlux 返回的碎片化 JSON 结构
-                // Spring 可能会用换行符分割，也可能直接吐数组片段
                 const parts = streamBuffer.split('\n');
-
-                // 保留最后一段可能不完整的 JSON 到下一次循环
                 streamBuffer = parts.pop();
 
                 for (let part of parts) {
                     part = part.trim();
                     if (!part) continue;
-
-                    // 如果后端启用了 SSE (Server-Sent Events)，会自动带 "data: " 前缀
-                    if (part.startsWith('data:')) {
-                        part = part.substring(5).trim();
-                    }
+                    if (part.startsWith('data:')) part = part.substring(5).trim();
 
                     try {
                         const jsonObj = JSON.parse(part);
-                        // 解析你截图里的结构：{"result":{"output":{"content":"..."}}}
                         if (jsonObj.result && jsonObj.result.output && jsonObj.result.output.content) {
                             accumulatedText += jsonObj.result.output.content;
-                            // 实时更新气泡内容，并做简单的 Markdown（处理换行和 <think> 标签）
                             updateAiBubble(aiBubbleElement, accumulatedText);
                         }
                     } catch (e) {
-                        // 万一当前行不是合法的 JSON，有可能是因为字符串中间截断了
-                        // 对于简单的 GET 请求流，为了防止解析失败，我们做个正则回退方案提取 content
                         const match = part.match(/"content"\s*:\s*"([^"]*)"/);
                         if(match && match[1]) {
-                            // 处理转义字符，如 \n
                             const text = match[1].replace(/\\n/g, '\n').replace(/\\"/g, '"');
                             accumulatedText += text;
                             updateAiBubble(aiBubbleElement, accumulatedText);
@@ -248,39 +420,31 @@
                     }
                 }
             }
-
         } catch (error) {
             console.error('流式请求失败:', error);
-            document.getElementById(aiBubbleId).innerHTML = `<span style="color: red;">请求失败: ${error.message} (请检查后端服务是否启动，或者控制台是否有报错)</span>`;
+            document.getElementById(aiBubbleId).innerHTML = `<span style="color: red;">请求失败: ${error.message}</span>`;
         } finally {
-            // 恢复输入框状态
             sendBtn.disabled = false;
             userInput.focus();
         }
     }
 
-    // 在界面上添加气泡
     function appendMessage(sender, text, id = '') {
         const msgDiv = document.createElement('div');
         msgDiv.className = `message ${sender}`;
         if (id) msgDiv.id = id;
         msgDiv.textContent = text;
         chatContainer.appendChild(msgDiv);
-        chatContainer.scrollTop = chatContainer.scrollHeight; // 滚动到底部
+        chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
-    // 实时更新 AI 气泡的内容，并对 DeepSeek 的特殊标签做简单美化
     function updateAiBubble(element, rawText) {
-        // 1. 处理 DeepSeek 特有的 <think> 推理过程，给它套一个灰色的框
         let formattedText = rawText
             .replace(/<think>/g, '<div class="think-box"><strong>[思考过程]</strong><br>')
-            .replace(/<\/think>/g, '</div>');
-
-        // 2. 将普通的换行符 \n 替换为 HTML 的 <br>
-        formattedText = formattedText.replace(/\n/g, '<br>');
-
+            .replace(/<\/think>/g, '</div>')
+            .replace(/\n/g, '<br>');
         element.innerHTML = formattedText;
-        chatContainer.scrollTop = chatContainer.scrollHeight; // 保持滚动在最底部
+        chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 </script>
 
